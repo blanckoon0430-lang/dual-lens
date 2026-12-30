@@ -81,3 +81,11 @@ test('올리기는 PC에서만 하고 토큰을 돌려주지 않는다', async (
     const { id } = await h.call('POST docs', { title: '문서', body: '글\n' }); assert.equal((await h.call('POST notion/up', { id })).code, 400); assert.equal((await h.call('POST notion/up', { id, to: { top: true } })).ok, true); for (let i = 0; i < 100 && (await h.call('GET notion')).job.state === 'run'; i++) await new Promise(r => setTimeout(r, 20)); const e = await h.call(`GET notion?id=${id}`); assert.equal(e.job.state, 'done', e.job.error); assert.match(e.up.url, /notion\.so/); assert.ok(fs.existsSync(path.join(h.store, 'docs', '.notion.json')));
   } finally { await h.stop(); }
 });
+
+test('화면에 물은 답을 문서로 남겨 노션까지 올린다', async () => {
+  const h = await helper({ claude: [{ text: '저장을 누르세요.' }], gpt: [{ text: '오른쪽 위예요.' }] }); try {
+    let th = (await h.call('POST threads', { kind: 'screen', title: '창', text: '어디야?', ask: true, image: `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff]).toString('base64')}`, target: { marked: true } })).thread; th = await h.until(th.id, x => x.turns.length && Object.values(x.turns[0].answers).every(a => a.state === 'done'));
+    const { id } = await h.call('POST thread/keep', { id: th.id, turn: 0 }); await h.call('POST notion/connect', { token: TOKEN }); assert.equal((await h.call('POST notion/up', { id, to: { top: true } })).ok, true); for (let i = 0; i < 100 && (await h.call('GET notion')).job.state === 'run'; i++) await new Promise(r => setTimeout(r, 20));
+    const e = await h.call(`GET notion?id=${id}`); assert.equal(e.job.state, 'done', e.job.error); const said = JSON.stringify([...fake.blocks.values()]); for (const x of ['어디야?', '저장을 누르세요.', '오른쪽 위예요.']) assert.ok(said.includes(x), x); assert.ok(said.includes('file_upload'), '캡처');
+  } finally { await h.stop(); }
+});
