@@ -1,5 +1,5 @@
 // 문서 화면. 왼쪽의 문서 목록, 문서 하나, 이전 버전, 휴지통, 가져오기, 그리고 질문에 붙일 문서 고르기. 파일은 도우미의 docs.js가 쓴다.
-import { h, act, acts, ago, bar, btn, call, copy, diffLines, face, flip, get, go, key, post, row, sendFile, state, threads, tool, toast, PHONE, EXT, PANEL, choose, settled, enter, link as threadLink } from './app.js';
+import { h, act, acts, ago, bar, btn, call, copy, diffLines, face, flip, get, go, key, post, row, sendFile, state, threads, tool, toast, PHONE, EXT, LENS, PANEL, choose, settled, enter, link as threadLink } from './app.js';
 import { faces, float, menu } from './float.js';
 import { baseView, propPanel } from './base.js';
 import { uploadBox } from './notion.js';
@@ -149,6 +149,12 @@ export function picker(ids = []) {
 export async function keep(at, id, turn, who, both) {
   await load(state.rev); const put = more => act(at, async () => { const r = await post('/api/thread/keep', { id, turn, who, ...more }); toast('문서로 저장했어요.'); if (PANEL) window.open(`/${docLink(r.id)}`); else go(`d:${r.id}`); })();
   menu(at, [{ icon: 'plus', name: '새 문서', run: () => put({}) }, both && { icon: 'plus', name: '새 문서에 두 답 모두', run: () => put({ who: '' }) }, ...pages().filter(d => !d.row).map(d => ({ mark: d.icon, icon: d.icon ? '' : d.kind === 'base' ? 'table' : 'page', name: nameOf(d), note: d.kind === 'base' ? '새 줄' : '끝에 붙이기', run: () => put({ to: d.id }) }))], { label: '저장할 곳', right: true, find: '저장할 곳' });
+}
+// 두 AI 가운데 하나가 새로 쓴 문서. 저장을 누르면 문서가 된다
+export function drafted(t, i, who, text, refresh) {
+  const d = t.turns[i].answers[who].draft, open = id => { if (PANEL) window.open(`/${docLink(id)}`); else go(`d:${id}`); };
+  const save = async () => { const { id } = await post('/api/thread/new', { id: t.id, turn: i, who }); toast('문서로 저장했어요.'); await load(); await refresh(); if (!PANEL && !LENS) open(id); };
+  return h('section', { class: 'changes', 'aria-label': '새 문서' }, h('div', { class: 'bar' }, h('div', null, h('h3', null, d.title || '제목 없음'), h('p', { class: 'small' }, d.id ? '문서에 저장했어요.' : '저장을 누르면 문서에 들어가요.')), acts(!d.id ? btn('save', '저장', save, 'go') : LENS ? null : key('page', '열기', async () => { const r = await post('/api/thread/new', { id: t.id, turn: i, who }); await load(); open(r.id); }))), h('div', { class: 'draft', tabindex: '0', role: 'region', 'aria-label': '미리 보기' }, text));
 }
 // 두 AI 가운데 하나가 고친 문서. 바뀐 줄을 보고 적용한다
 export function edited(t, i, who) {

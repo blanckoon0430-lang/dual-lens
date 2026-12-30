@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { helper } from './rig.mjs';
-import { splitDoc } from '../helper/pages.js';
+import { newDoc, splitDoc } from '../helper/pages.js';
 const over = t => Object.values(t.turns.at(-1).answers).every(a => a.state === 'done' || a.state === 'error'), JPG = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff]).toString('base64')}`;
 
 test('답에서 고친 문서를 떼어 낸다', () => {
@@ -24,4 +24,11 @@ test('답을 문서로 저장하고, 그림과 zip을 주고받는다', async t 
   await h.call('POST thread/keep', { id: th.id, turn: 0, who: 'gpt', to: id }); assert.match((await h.call(`GET doc?id=${id}`)).doc.text, /\n\n---\n\n!\[캡처\]/); const token = (await (await fetch(`${h.base}/api/hello`, { method: 'POST', headers: { origin: h.base } })).json()).token, auth = { authorization: `Bearer ${token}` };
   const zip = await fetch(`${h.base}/api/docs/export?id=${id}`, { headers: auth }); assert.equal(zip.headers.get('content-type'), 'application/zip'); const back = await fetch(`${h.base}/api/docs/import?name=a.zip`, { method: 'POST', headers: auth, body: await zip.arrayBuffer() }); assert.deepEqual(await back.json().then(r => [r.count, r.images]), [1, 2]);
   const name = /file:(\w+\.jpg)/.exec(doc.text)[1], pic = await fetch(`${h.base}/api/docs/file?name=${name}`, { headers: auth }); assert.equal(pic.headers.get('content-type'), 'image/jpeg'); assert.equal((await h.call('GET docs/file?name=../../note.json')).code, 404); assert.equal((await h.call('POST docs/file', { data: 'data:image/svg;base64,PHN2Zz4=' })).code, 400); assert.equal((await fetch(`${h.base}/api/docs/import?name=a.zip`, { method: 'POST', body: 'x' })).status, 401);
+});
+
+test('문서를 만들어 달라고 하면 새 문서를 쓰고, 저장을 눌러야 생긴다', async t => {
+  assert.deepEqual(newDoc('# 장보기\n\n- 우유\n', '써 줘'), { title: '장보기', text: '- 우유\n' }); assert.deepEqual(newDoc('- 우유\n', '장보기 써 줘\n둘'), { title: '장보기 써 줘', text: '- 우유\n' });
+  const h = await helper({ claude: [{ text: '장보기 문서를 썼어요.\n\n<<<문서\n# 장보기\n\n| 이름 | 수 |\n| --- | --- |\n| 우유 | 2 |\n문서>>>\n기억: 우유는 두 개' }, { text: '네.' }], gpt: [{ text: '썼어요.\n\n<<<문서\n# 끊긴 것' }, { text: '네.' }] }); t.after(() => h.stop());
+  let th = (await h.call('POST threads', { kind: 'screen', title: 'TaskbarExtendedUIFlyout', text: '문서 하나 만들어 줘', ask: true, image: JPG, target: { marked: false } })).thread; assert.equal(th.title, ''); th = await h.until(th.id, over); const { claude, gpt } = th.turns[0].answers; assert.equal(claude.text, '장보기 문서를 썼어요.'); assert.equal(claude.draft.title, '장보기'); assert.equal(claude.memory.length, 1); assert.ok(!gpt.draft); assert.match(gpt.text, /끝까지 오지 않았어요/);
+  const count = async () => (await h.call('GET docs')).docs.filter(d => d.title === '장보기').length; assert.equal(await count(), 0); const { id } = await h.call('POST thread/new', { id: th.id, turn: 0, who: 'claude' }); assert.equal(await count(), 1); assert.equal((await h.call('POST thread/new', { id: th.id, turn: 0, who: 'claude' })).id, id); assert.match((await h.call(`GET doc?id=${id}`)).doc.text, /우유/); assert.equal((await h.call('POST thread/new', { id: th.id, turn: 0, who: 'gpt' })).code, 404);
 });

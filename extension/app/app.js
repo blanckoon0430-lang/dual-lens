@@ -186,6 +186,9 @@ function rich(text, spot) {
     const l = lines[i], fence = /^\s*```/.test(l), li = /^(\s*)(?:([-*•])|(\d+)[.)])\s+(.*)$/.exec(l), head = /^#{1,6}\s+(.*)$/.exec(l);
     if (fence) { const code = []; while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]); close(); box.append(h('pre', null, h('code', null, code.join('\n')))); }
     else if (!l.trim() || /^\s*([-*_])\1{2,}\s*$/.test(l)) para = null;
+    else if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] || '')) { // 표
+      const cells = r => r.trim().slice(1, -1).split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|')), line = (r, el) => h('tr', null, cells(r).map(c => h(el, null, inline(c, spot)))), rows = []; const top = line(l, 'th'); i++; while (/^\s*\|.*\|\s*$/.test(lines[i + 1] || '')) rows.push(line(lines[++i], 'td')); close(); box.append(h('div', { class: 'grid' }, h('table', null, h('thead', null, top), h('tbody', null, rows))));
+    }
     else if (head) { close(); box.append(h('p', null, h('strong', null, inline(head[1].replace(/\*\*/g, ''), spot)))); }
     else if (li) {
       para = null; const kind = li[3] ? 'ol' : 'ul';
@@ -262,10 +265,10 @@ function threadView(first) {
     const spot = at => { const p = turn.points?.find(x => x.at === at); return p && h('button', { class: 'at', type: 'button', 'data-tip': p.label || '대략 이쯤이에요', 'aria-label': `${p.n}번 자리 보기${p.label ? `, ${p.label}` : ''}`, onclick: e => { e.stopPropagation(); point(turn, i, p.n); } }, p.n); };
     const fold = head && rest && h('button', { class: 'btn ico fold', type: 'button', 'aria-expanded': String(open), onclick: () => { const now = card.toggleAttribute('data-open'); fold.setAttribute('aria-expanded', String(now)); fold.lastChild.textContent = now ? '접기' : '펼치기'; } }, dualLensIcon('down'), h('span', null, open ? '접기' : '펼치기'));
     const kids = [bar(h('h3', null, WHO[who], w && h('span', { class: 'tag' }, dev ? '개발' : '검토'), verdict && h('b', null, verdict), on ? h('span', { class: 'live', 'data-since': a.startedAt + skew, 'data-word': step }, step) : a.state === 'done' && a.ms ? h('span', null, [spent(a.ms), ...how(a.way)].join(', ')) : null),
-      fold, a.state === 'done' && a.text ? [tool('copy', '복사', () => copy(unmark(a.text, turn.points))), !LENS && !turn.edit && key('page', '문서', e => docs.keep(e.currentTarget, t.id, i, who, Object.values(turn.answers).filter(x => x.state === 'done').length > 1), 'ico')] : last && (a.state === 'error' || a.state === 'stopped') && tool('retry', '다시', () => post('/api/thread/ask', { id: t.id, retry: w ? 'work' : who }).then(refresh)))];
+      fold, a.state === 'done' && a.text ? [tool('copy', '복사', () => copy(a.draft ? `# ${a.draft.title}\n\n${a.draft.text}` : unmark(a.text, turn.points))), !LENS && !turn.edit && !a.draft && key('page', '문서', e => docs.keep(e.currentTarget, t.id, i, who, Object.values(turn.answers).filter(x => x.state === 'done').length > 1), 'ico')] : last && (a.state === 'error' || a.state === 'stopped') && tool('retry', '다시', () => post('/api/thread/ask', { id: t.id, retry: w ? 'work' : who }).then(refresh)))];
     if (head) kids.push(h('p', { class: `lead${fold ? ' more' : ''}`, onclick: () => { if (!String(getSelection())) fold?.click(); } }, inline(head, spot)));
     else if (a.state === 'waiting' || (on && !rest)) kids.push(h('p', { class: 'lead wait' }, on ? '작업 중' : '차례를 기다리는 중'));
-    if (rest) kids.push(rich(rest, spot)); if (a.doc && a.state === 'done') kids.push(docs.edited(t, i, who));
+    if (rest) kids.push(rich(rest, spot)); if (a.doc && a.state === 'done') kids.push(docs.edited(t, i, who)); if (a.draft && a.state === 'done') kids.push(docs.drafted(t, i, who, rich(a.draft.text), refresh));
     if (a.state === 'idle') kids.push(h('p', { class: 'small' }, w?.state === 'run' ? '개발이 끝나면 저절로 검토해요.' : w?.state === 'none' ? '고친 것이 없어서 검토하지 않았어요.' : '개발이 끝나지 않아서 검토하지 않았어요.'));
     if (a.state === 'stopped') kids.push(h('p', { class: 'small' }, '멈췄어요.'));
     if (a.state === 'error') kids.push(h('p', { class: 'bad' }, a.error), a.detail && h('details', { class: 'small' }, h('summary', null, '자세히'), a.detail));
@@ -803,4 +806,4 @@ if (EXT) { // 렌즈에서 찍으면 옆 패널이 그 주석을 연다
 }
 document.body.dataset.on = ''; // 여기까지 준비되기 전에는 빈 틀이 보이지 않게 한다
 boot();
-export { $, h, act, acts, ago, bar, btn, call, choose, copy, diffLines, enter, face, flip, get, go, key, link, post, row, sendFile, settled, state, sure, threads, toast, toggle, tool, way, EXT, PANEL, PHONE };
+export { $, h, act, acts, ago, bar, btn, call, choose, copy, diffLines, enter, face, flip, get, go, key, link, post, row, sendFile, settled, state, sure, threads, toast, toggle, tool, way, EXT, LENS, PANEL, PHONE };

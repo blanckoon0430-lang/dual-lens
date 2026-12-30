@@ -30,7 +30,7 @@ function task(who, role) {
 - 바뀐 곳만 보지 말고, 그것을 쓰는 다른 파일도 찾아서 함께 확인하세요.
 - 돌려보낼 까닭은 네 가지뿐입니다. 맡긴 대로 되지 않았거나, 실행하면 깨지거나, 되던 것이 안 되게 됐거나, 보안 문제가 생겼을 때입니다. 코드에서 확인한 것만 적으세요. 취향이나 있으면 좋은 것은 돌려보낼 까닭이 아닙니다.
 - 답의 첫 줄에는 "판정: 통과"나 "판정: 고칠 점" 가운데 하나만 쓰세요. 고칠 점이면 그 아래에 파일과 줄, 무엇이 왜 문제인지, 어떻게 고치면 되는지를 하나씩 쓰세요. 통과면 무엇을 확인했는지 두세 줄로 쓰세요.`;
-  return `당신은 ${me}입니다. 사용자는 듀얼 렌즈라는 도구에서 같은 질문을 ${you}에게도 보냈습니다. 두 답은 나란히 보이고, 다음 질문부터는 서로의 답도 읽게 됩니다. 여기서는 답만 할 수 있고 사용자의 파일이나 사이트는 고칠 수 없습니다.`;
+  return `당신은 ${me}입니다. 사용자는 듀얼 렌즈라는 도구에서 같은 질문을 ${you}에게도 보냈습니다. 두 답은 나란히 보이고, 다음 질문부터는 서로의 답도 읽게 됩니다. 여기서는 답과, 듀얼 렌즈에 넣을 새 문서를 쓸 수 있습니다. 사용자의 다른 파일이나 사이트는 고칠 수 없습니다.`;
 }
 
 // 남이 쓴 글이나 코드는 매번 바뀌는 표시로 감싼다. 그 글이 표시를 흉내 내어 빠져나오지 못한다.
@@ -40,7 +40,7 @@ function fence(name, body, note) { const tag = `${name}-${randomBytes(4).toStrin
 const ended = w => w.state === 'applied' ? '사용자가 적용했습니다.' : w.state === 'dropped' ? '사용자가 적용하지 않고 버렸습니다.' : w.undone ? '사용자가 적용했다가 되돌렸습니다.' : '아직 적용하지 않았습니다.';
 const told = (turn, n) => {
   const w = turn.work, role = who => !w ? '' : who === w.dev ? '(개발)' : '(검토)', late = a => a?.state === 'waiting' || a?.state === 'running';
-  const said = Object.keys(WHO).map(who => { const a = turn.answers[who]; return a?.state === 'idle' ? '' : `${WHO[who]}${role(who)}: ${a?.state === 'done' ? cut(unmark(a.text, turn.points), n) : late(a) ? '(아직 답하는 중)' : '(답하지 못함)'}`; }).filter(Boolean);
+  const said = Object.keys(WHO).map(who => { const a = turn.answers[who]; return a?.state === 'idle' ? '' : `${WHO[who]}${role(who)}: ${a?.state === 'done' ? `${cut(unmark(a.text, turn.points), n)}${a.draft ? `\n(새로 쓴 문서 "${a.draft.title}"${a.draft.id ? ', 사용자가 저장함' : ', 아직 저장하지 않음'})\n${cut(a.draft.text, n * 2)}` : ''}` : late(a) ? '(아직 답하는 중)' : '(답하지 못함)'}`; }).filter(Boolean);
   return `사용자${w ? '가 맡긴 일' : ''}: ${cut(wanted(turn), 2000)}\n${said.join('\n')}${w ? `\n결과: ${w.files.length ? ended(w) : '고친 것이 없습니다.'}` : ''}`;
 };
 
@@ -65,6 +65,16 @@ const EDIT = `[답의 모양]
 - 제목은 따로 있으니 본문에 넣지 마세요.
 - 문서에서는 표와 제목을 써도 됩니다. 마크다운으로 쓰고, 문서에 이미 있는 모양을 따르세요. <details>, <aside>, <columns> 같은 묶음과 doc:, file:로 시작하는 주소는 그대로 지키세요.
 - 고칠 것이 없거나 먼저 물어볼 것이 있으면 문서 없이 답만 쓰세요.`;
+// 새 문서를 써 달라고 할 때의 답. 읽는 쪽은 pages.js의 splitDoc과 newDoc이다. 사용자가 저장을 눌러야 문서가 생긴다.
+const NEW = `[새 문서]
+사용자가 문서, 메모, 노션에 올릴 글처럼 남겨 둘 것을 만들거나 써 달라고 했을 때만, 답의 첫 줄 아래에 새 문서를 이렇게 쓰세요. 듀얼 렌즈가 받아서 보여 주고, 사용자가 저장을 누르면 문서에 들어갑니다. 권한이나 연결이 더 필요하지 않으니 직접 만들 수 없다고 하지 마세요. 저장까지 끝났다고 하지도 마세요. 노션에는 사용자가 저장한 문서의 더 보기에서 올리기를 눌러 올립니다.
+
+<<<문서
+# 제목
+(본문)
+문서>>>
+
+문서는 한 번에 하나만 쓰고, 마크다운으로 쓰되 코드 상자로 감싸지 마세요. 문서에서는 표와 제목을 써도 됩니다. 그런 부탁이 아니면 문서 없이 답만 쓰세요.`;
 // 화면에서 짚어 주기. things는 화면에 있는 버튼과 글의 목록(desktop/parts.js의 things)이고, 없으면 그림에서 본 자리로만 짚는다. 번호를 읽는 쪽은 extension/app/point.js이다.
 function pointing(things) {
   const at = v => Math.round(v * 100), rows = things.map((t, i) => `${i + 1}. ${t.label.replace(/\s+/g, ' ')} (${at(t.rect.x + t.rect.w / 2)}%, ${at(t.rect.y + t.rect.h / 2)}%)`), rough = '그림에서 본 자리를 [[63%,12%]]처럼 왼쪽에서 잰 %와 위에서 잰 %로 적으세요.';
@@ -104,6 +114,7 @@ export function buildPrompt({ store, thread, turn, job, papers = {} }) {
   if (now.image && !job && !turn.whole) parts.push(...pointing(things));
   if (job) parts.push(...jobParts(turn, job)); else parts.push(`[질문]\n${wanted(turn)}`);
   if (turn.edit) parts.push(EDIT); else if (!turn.whole) parts.push(`[답의 모양]\n${FIRST[job?.role || 'ask']}`);
+  if (!job && !turn.edit && !turn.whole) parts.push(NEW);
   parts.push('앞으로도 두 AI가 계속 알아야 할 목표나 결정이 사용자의 말에서 새로 나왔을 때만, 답 맨 끝에 "기억: "으로 시작하는 줄로 적으세요. 한 줄에 하나씩, 많아야 두 줄입니다. 없으면 적지 마세요.');
   return parts.join('\n\n');
 }

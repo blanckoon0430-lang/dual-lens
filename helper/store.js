@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { digest } from './config.js';
 import { exists, fileTitle, folderName, readText, retry, writeAtomic, writeIfMissing } from './files.js';
+import '../desktop/parts.js';
 import { unmark } from '../extension/app/point.js';
 
 export const WHO = { claude: 'Claude', gpt: 'GPT' };
@@ -107,6 +108,7 @@ export class Store {
             if (w?.state === 'run') w.state = cut(turn.answers[w.review]) ? 'unchecked' : 'error';
             for (const a of Object.values(turn.answers)) if (cut(a)) Object.assign(a, { state: 'error', error: `${w ? '하는' : '답하는'} 중에 듀얼 렌즈가 꺼졌어요.` });
           }
+          if (t.kind === 'screen' && dualLensInner(t.title)) Object.assign(t, { title: '', site: 'PC 화면' }); // 예전에 윈도우 안쪽 창의 이름으로 남은 것
           Object.defineProperty(t, 'dir', { value: dir, enumerable: false });
           this.threads.set(t.id, t);
         } catch { /* 읽을 수 없는 주석은 건너뛴다. 파일은 그대로 둔다 */ }
@@ -115,6 +117,7 @@ export class Store {
   }
 
   create(note, image, details, things) {
+    if (note.kind === 'screen' && dualLensInner(note.title)) note = { ...note, title: '' };
     const site = siteOf(note.url) || { photo: '사진', text: '질문', lens: '내 파일', screen: folderName(appOf(note.title)), phone: folderName(note.title || '휴대폰') }[note.kind] || '질문';
     const base = path.join(this.notes, site), used = d => { try { return fs.readdirSync(d).map(x => parseInt(x, 10) || 0); } catch { return []; } };
     fs.mkdirSync(base, { recursive: true });

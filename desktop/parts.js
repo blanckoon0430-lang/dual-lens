@@ -1,6 +1,8 @@
 // 화면에서 읽은 구성요소(elements.exe가 한 줄씩 내보낸 것)를 모아서, 가리킨 자리에 무엇이 있는지 찾고 이름을 붙이고 글을 모은다.
 // 두 AI가 짚을 수 있는 것의 목록을 만들고(things), 답에서 짚은 것이 지금은 어디에 있는지도 찾는다(seek).
 // 자리는 모두 모니터 왼쪽 위에서 잰 실제 픽셀이다. scale은 그 모니터의 배율이다. 화면에는 손대지 않아서 test/에서 그대로 시험한다.
+// 윈도우가 안에서만 쓰는 창의 이름인지. 작업 표시줄을 누르면 앞에 오는 "TaskbarExtendedUIFlyout" 같은 것은 사용자에게 아무 뜻이 없어서 보이지 않게 한다.
+globalThis.dualLensInner ??= title => /^(?:[A-Z][A-Za-z0-9_]*(?:Flyout|XamlSource|XamlSources|Island|IslandWindow|HostWindow|PopupHost|TrayWnd|OverlayWindow)|PopupHost|Default IME|MSCTFIME UI|Windows Input Experience|Microsoft Text Input Application|Windows Shell Experience Host|Task Host Window|Shell Handwriting Canvas)$/.test(String(title || '').trim());
 globalThis.dualLensParts ??= (scale = 1) => {
   // UI Automation의 종류 번호. 이름은 사용자가 부르는 말로 붙인다.
   const KIND = { 50000: '버튼', 50001: '달력', 50002: '체크박스', 50003: '선택 상자', 50004: '입력 칸', 50005: '링크', 50007: '목록 항목', 50008: '목록', 50009: '메뉴', 50010: '메뉴', 50011: '메뉴', 50012: '진행 막대', 50013: '라디오 버튼', 50015: '슬라이더', 50016: '입력 칸', 50017: '상태 표시줄', 50018: '탭', 50019: '탭', 50021: '도구 모음', 50022: '도움말', 50023: '목록', 50024: '목록 항목', 50028: '표', 50029: '칸', 50030: '문서', 50031: '버튼', 50032: '창', 50034: '제목 칸', 50035: '제목 칸', 50036: '표', 50037: '제목 줄' };
@@ -179,7 +181,7 @@ globalThis.dualLensParts ??= (scale = 1) => {
   const near = r => { const n = inside(r); return n[Math.floor(n.length / 2)] || spot(...middle(r)); };
   // 그 자리에 있는 창의 이름. 자리가 없으면 쓰고 있던 창의 이름이다. 제목 줄을 가렸거나 가린 글이 제목에도 들어 있으면 프로그램 이름만 남긴다.
   function title(r) {
-    const at = r && middle(r), w = windows.find(w => at ? holds(w.rect, ...at) && !w.thin : w.front), name = w?.title === 'Program Manager' ? '바탕 화면' : w?.title || ''; // 바탕 화면도 창이고, 어느 나라 말로 써도 이름이 이렇다
+    const at = r && middle(r), under = at ? w => holds(w.rect, ...at) && !w.thin : w => w.front, first = windows.find(under), w = first && !dualLensInner(first.title) ? first : at ? null : windows.slice(windows.indexOf(first) + 1).find(w => first && !w.thin && w.title && !dualLensInner(w.title)), name = w?.title === 'Program Manager' ? '바탕 화면' : w?.title || ''; // 바탕 화면도 창이고, 어느 나라 말로 써도 이름이 이렇다
     if (!covers.length || !name) return name;
     const hid = new Set([...all.values()].filter(n => n.was && n.type !== WINDOW && n.type !== DOCUMENT && n.type !== TITLE && !HOLDERS.has(n.type)).flatMap(n => `${n.was.name} ${n.was.value}`.split(/[\s,.:;()[\]"'|/]+/)).filter(t => t.length > 1));
     const clean = t => ![...hid].some(h => t.includes(h)), parts = name.split(/\s[-–—|]\s/); if (clean(name) && !covers.some(c => meets(c, { ...w.rect, y1: w.rect.y0 + 48 * scale }))) return name;

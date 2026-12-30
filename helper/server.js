@@ -9,7 +9,7 @@ import { loadConfig, secret, digest, HOME } from './config.js';
 import { Store, WHO, pageKey } from './store.js';
 import { Docs } from './docs.js';
 import { NotionUp } from './notion-up.js';
-import { attach, docTexts, pages, splitDoc } from './pages.js';
+import { attach, docTexts, newDoc, pages, splitDoc } from './pages.js';
 import { buildPrompt, splitMemory, CONTEXT_LIMIT, FIXED_LIMIT } from './prompt.js';
 import { develop, newWork, pending, splitVerdict } from './develop.js';
 import { cleanSites, guide, linkable, owns } from './project.js';
@@ -90,7 +90,7 @@ function next(lane) {
 // AI 하나가 끝낼 때까지 기다렸다가 그 상태를 돌려준다. job은 맡긴 일일 때만 있고 role과 files가 들어 있다. prompt는 차례가 왔을 때 만든다. 답하는 방법(turn.ways)은 물은 때에 고른 것이다.
 function askOne(s, t, turn, who, prompt, job = {}) {
   const a = turn.answers[who] = { state: 'waiting', text: '', memory: [] }, lane = job.role ? `${who} work` : who, review = job.role === 'review';
-  const parts = text => { const { text: rest, memory } = splitMemory(text); return { memory, ...(review ? splitVerdict(rest) : turn.edit ? splitDoc(rest) : { text: rest }) }; };
+  const parts = text => { const { text: rest, memory } = splitMemory(text); return { memory, ...(review ? splitVerdict(rest) : job.role ? { text: rest } : splitDoc(rest)) }; };
   const things = job.role || turn.whole || !s.screenOf(t, turn).image ? null : s.things(t, turn), point = () => { if (things && a.text.includes('[[') && gather(turn.points ||= [], a.text, things)) host.pointed?.(t, turn); }; // 답에서 짚은 곳은 글이 오는 대로 찾는다
   return new Promise(done => {
     const finish = () => { live.delete(a); delete a.search; delete a.step; if (a.startedAt) { a.ms = Date.now() - a.startedAt; delete a.startedAt; } if (turn.points) turn.points = still(turn.points, Object.values(turn.answers).map(x => x.text || '')); try { if (s.threads.has(t.id)) s.save(t); } catch (e) { log(e.stack); } done(a.state); };
@@ -105,7 +105,7 @@ function askOne(s, t, turn, who, prompt, job = {}) {
         live.set(a, doing); const r = await doing.done;
         if (r.stopped) a.state = 'stopped';
         else if (r.error) { Object.assign(a, { state: 'error', error: r.error.message, detail: r.error.detail, text: '' }); if (/로그인|설치/.test(r.error.message)) checkAgents(); }
-        else { const { memory, doc, writing, ...rest } = parts(r.text); if (writing) rest.text ||= '고친 문서가 끝까지 오지 않았어요. 다시 해 주세요.'; if (doc !== undefined) a.doc = s.keepText(t, `edit-${t.turns.indexOf(turn) + 1}-${who}.md`, doc); Object.assign(a, rest, { state: 'done', way: wayUsed(who, w, r.model), memory: memory.map(m => ({ text: m, kept: false })) }); point(); }
+        else { const { memory, doc, writing, ...rest } = parts(r.text); if (writing) rest.text = turn.edit ? rest.text || '고친 문서가 끝까지 오지 않았어요. 다시 해 주세요.' : `${rest.text}\n\n문서가 끝까지 오지 않았어요. 다시 물어봐 주세요.`.trim(); if (doc?.trim() && !turn.edit) a.draft = newDoc(doc, turn.q); else if (doc !== undefined && turn.edit) a.doc = s.keepText(t, `edit-${t.turns.indexOf(turn) + 1}-${who}.md`, doc); Object.assign(a, rest, { state: 'done', way: wayUsed(who, w, r.model), memory: memory.map(m => ({ text: m, kept: false })) }); point(); }
       } catch (e) { if (!e.friendly) log(e.stack); Object.assign(a, { state: 'error', error: e.friendly ? e.message : '도우미에서 문제가 생겼어요.', text: '' }); }
       finish();
     });

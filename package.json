@@ -1,7 +1,7 @@
 {
   "name": "dual-lens",
   "productName": "듀얼 렌즈",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "description": "보고 있는 화면에 표시하고 Claude와 GPT에게 함께 묻고 개발을 맡기는 윈도우 프로그램",
   "author": "Dual Lens",
   "private": true,

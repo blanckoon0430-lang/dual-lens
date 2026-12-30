@@ -13,8 +13,10 @@ const OPEN = /^[ \t]*<<<문서[ \t]*$/m, CLOSE = /^[ \t]*문서>>>[ \t]*$/gm;
 // 답에서 고친 문서를 떼어 낸다. 답이 오는 동안에는 문서 앞의 글만 남긴다. 닫는 줄이 없으면 끊긴 답이라 쓰지 않는다(doc이 없다).
 export function splitDoc(text) {
   const o = OPEN.exec(text); if (!o) return { text }; const from = o.index + o[0].length, close = [...text.slice(from).matchAll(CLOSE)].at(-1); if (!close) return { text: text.slice(0, o.index).trimEnd(), writing: true };
-  const doc = text.slice(from, from + close.index).replace(/^\n/, '').replace(/\n*$/, '\n'), after = text.slice(from + close.index + close[0].length).trim(); return { text: [text.slice(0, o.index).trimEnd(), after].filter(Boolean).join('\n\n') || '문서를 고쳤어요.', doc: doc === '\n' ? '' : doc };
+  const doc = text.slice(from, from + close.index).replace(/^\n/, '').replace(/\n*$/, '\n'), after = text.slice(from + close.index + close[0].length).trim(); return { text: [text.slice(0, o.index).trimEnd(), after].filter(Boolean).join('\n\n') || '문서를 썼어요.', doc: doc === '\n' ? '' : doc };
 }
+// 새로 쓴 문서에서 제목을 떼어 낸다. 첫 줄의 # 제목이고, 없으면 물은 말의 첫 줄이다
+export function newDoc(doc, q) { const m = /^\s*#[ \t]+(.+?)[ \t]*#*[ \t]*(?:\n|$)/.exec(doc); return { title: [...(m ? m[1].replace(/\*\*/g, '') : String(q).trim().split('\n')[0])].slice(0, m ? 200 : 60).join(''), text: (m ? doc.slice(m[0].length) : doc).replace(/^\n+/, '') }; }
 // 질문에 붙일 문서. docs는 함께 볼 문서의 번호들, edit은 고칠 문서의 번호이다
 export function attach(docs, b, last, oops) {
   const some = b.docs === undefined ? (last?.docs || []).map(d => d.id) : Array.isArray(b.docs) ? b.docs : [], ids = [...new Set(some.filter(x => typeof x === 'string'))].filter(id => id !== b.edit).slice(0, DOC_MOST), out = {}; docs.scan();
@@ -58,6 +60,10 @@ export function pages({ docs, thread, save, oops, safe, renamed }) { // docs()�
       const t = thread(b.id), { turn, next, base } = edited(t, b.turn, b.who), e = turn.edit, now = current(e.id); if (!now) throw oops(409, '그 문서가 지워졌어요.');
       if (b.undo) { if (e.used !== b.who || now.version !== digest(next)) throw oops(409, '적용한 뒤에 문서를 고쳐서 되돌리지 않았어요. 문서의 이전 버전에서 돌아갈 수 있어요.'); docs().save(e.id, base, now.version, 'undo'); delete e.used; }
       else { const from = e.used && e.used !== b.who ? digest(edited(t, b.turn, e.used).next) : e.version; if (now.version !== from) throw oops(409, '그사이 문서가 바뀌어서 적용하지 않았어요. 다시 물어봐 주세요.'); docs().save(e.id, next, now.version, 'ai'); e.used = b.who; } save(t); return { ok: true };
+    },
+    'POST /api/thread/new': async b => { // 두 AI 가운데 하나가 새로 쓴 문서를 저장한다. 이미 저장했으면 그 문서를 돌려준다
+      const t = thread(b.id), d = t.turns[b.turn]?.answers[b.who]?.draft; if (!d) throw oops(404, '새로 쓴 문서를 찾지 못했어요.'); if (d.id && current(d.id)) return { id: d.id };
+      d.id = docs().create({ title: d.title, body: tidy(d.text) }); save(t); return { id: d.id };
     },
     'POST /api/thread/keep': async b => { // 답을 문서로 저장한다. to가 있으면 그 문서의 끝에 붙이고, 없으면 parent 안에 새로 만든다
       const t = thread(b.id), turn = t.turns[b.turn], who = (b.who ? [b.who] : Object.keys(WHO)).filter(w => turn?.answers[w]?.state === 'done'); if (!who.length) throw oops(400, '저장할 답이 없어요.');

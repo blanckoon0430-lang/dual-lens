@@ -93,6 +93,8 @@ nav.flip{border-radius:12px}
 .file{margin-inline-end:5px;border-top:1px solid var(--line);padding-top:7px}
 .file summary>span{display:inline-flex;align-items:baseline;justify-content:space-between;gap:12px;width:calc(100% - 18px);vertical-align:top}
 .file summary .small{flex:none}
+.draft{max-height:260px;overflow:auto;padding-top:7px;border-top:1px solid var(--line)}
+.text .grid{overflow-x:auto}.text table{border-collapse:collapse;font-size:14px}.text :is(th,td){padding:4px 9px;border:1px solid var(--line);text-align:start}
 .diff{margin-top:7px;padding:7px 0;border-radius:8px;background:light-dark(var(--soft),oklch(.1 calc(.02*var(--c)) var(--h) / .36));font:13px/1.6 Consolas,"Malgun Gothic",ui-monospace,monospace}
 .diff>p{padding:0 11px;font-family:var(--face)}
 .diff>div{position:relative;padding:0 11px 0 26px;min-height:1.6em;white-space:pre-wrap;color:var(--mute)}

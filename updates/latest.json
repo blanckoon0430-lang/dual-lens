@@ -1,4 +1,4 @@
 {
- "data": "{\"version\":\"0.12.0\",\"need\":45,\"file\":\"dual-lens-0.12.0.zip\",\"size\":1300400,\"sha256\":\"d8a89820edd091d08341718cfbd9ff6c8e875054984fe2ed5146670f048b2ce6\",\"setup\":\"DualLens-Setup-0.12.0-small.exe\",\"notes\":[\"설정에서 버튼 하나로 업데이트할 수 있어요\",\"문서를 노션에 올릴 수 있어요\"]}",
- "sig": "qCmlSvH4W5LNXR0KEEZ6yw9tNIuXb4jkG2Hm7v+bYiYJbin9RJvIHJJTJ879KDOTmWX+r/jY6O6TDeItq4pzAg=="
+ "data": "{\"version\":\"0.12.1\",\"need\":45,\"file\":\"dual-lens-0.12.1.zip\",\"size\":1302161,\"sha256\":\"bd2f35b1ff0bf8af4294307360f8de7b9e260d8d1a6b45740105c2e2f7eaa936\",\"setup\":\"DualLens-Setup-0.12.1-small.exe\",\"notes\":[\"두 AI에게 문서를 만들어 달라고 할 수 있어요\",\"답 창 위에 윈도우 안쪽 이름이 나오지 않아요\"]}",
+ "sig": "5TGS+Ns8sOrzK12fV9yWTEvFlKtf52rK/I67O7hEDNZEZv5XfTN951zReYASz3ENi3luD9KckvyOvk7nz4HmDQ=="
 }

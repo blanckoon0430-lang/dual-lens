@@ -341,3 +341,8 @@ test('테마마다 색과 그림과 고르는 그림이 다 있고, 테마를 �
   }
   assert.deepEqual(dualLensLook({ theme: 'constructor', mode: 1 }), { theme: 'lens', mode: 'auto', moves: true });
 });
+
+test('윈도우 안쪽 창의 이름은 보이지 않고, 그 뒤의 창 이름을 쓴다', () => {
+  for (const x of ['TaskbarExtendedUIFlyout', 'PopupHost', 'DesktopWindowXamlSource', 'Windows Input Experience']) assert.ok(dualLensInner(x), x); for (const x of ['', 'MainWindow', '주문서 - Chrome', 'Flyout 설명 - Edge', 'Program Manager']) assert.ok(!dualLensInner(x), x);
+  const p = dualLensParts(1), rect = [0, 0, 100, 100]; p.add({ size: [100, 100], windows: [{ rect: [0, 80, 100, 100], title: 'TaskbarExtendedUIFlyout', front: 1 }, { rect, title: '매출 - Excel' }] }); assert.equal(p.title(null), '매출 - Excel');
+});

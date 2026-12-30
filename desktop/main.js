@@ -7,6 +7,7 @@ import { BrowserWindow, Menu, Tray, app, desktopCapturer, dialog, globalShortcut
 import { HOME } from '../helper/config.js';
 import { picture, read } from './eyes.js';
 import * as seek from './seek.js';
+import './parts.js';
 import '../extension/app/marks.js';
 import '../extension/app/theme.js';
 
@@ -142,7 +143,7 @@ function look(display, now) {
 // 맨 앞에 있던 창의 이름. 늦게 올 때도 있어서 기다리지 않고 질문 창부터 띄운다.
 function frontTitle() {
   const number = id => id.split(':')[1], ours = BrowserWindow.getAllWindows().map(w => number(w.getMediaSourceId()));
-  const names = desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 0, height: 0 } }).then(all => all.find(w => w.name && !ours.includes(number(w.id)))?.name || '', () => ''); // 앞에 있는 창부터 온다
+  const names = desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: 0, height: 0 } }).then(all => all.find(w => w.name && !dualLensInner(w.name) && !ours.includes(number(w.id)))?.name || '', () => ''); // 앞에 있는 창부터 온다
   return Promise.race([names, wait(3000).then(() => '')]);
 }
 // 감췄던 답 창을 다시 보인다. 새 질문일 때는 앞 질문의 답이 비치지 않게 투명하게 띄웠다가, 새 내용이 그려진 뒤에 보이게 한다.
