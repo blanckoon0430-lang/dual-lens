@@ -1,0 +1,23 @@
+/* 화면 위 질문 창의 짜임. 색과 버튼은 extension/app/look.css에 있다. */
+body{overflow:hidden;background:var(--ground);cursor:crosshair;user-select:none}
+#screen{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.mark{pointer-events:none}
+/* 마우스가 올라간 버튼이나 글. 아직 표시한 것이 아니라서 노란색 대신 하늘색을 쓴다 */
+#over{position:fixed;border:2px solid var(--ring);border-radius:5px;background:color-mix(in oklab,var(--ring) 14%,transparent);box-shadow:0 0 0 1px var(--dark),inset 0 0 0 1px var(--dark);forced-color-adjust:none;pointer-events:none}
+/* 가리는 동안에는 누르면 가려질 만큼을 미리 어둡게 보여 준다 */
+.veiling #over{border-color:#b9c8d0;background:#1d2b33b8}
+#marks .veil,#marks .veil *{pointer-events:none}#marks .veil .gone{pointer-events:auto}
+#name{position:fixed;padding:4px 9px;border-radius:7px;background:var(--ink);color:var(--back);font-size:13px;line-height:18px;font-weight:600;max-width:min(360px,90vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#tip{position:fixed;top:16px;left:50%;translate:-50%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 16px;width:max-content;max-width:calc(100vw - 28px);padding:6px 16px;border-radius:18px;font-size:14px;white-space:nowrap;pointer-events:none;transition:opacity .15s}
+#tip.aside{opacity:.08}
+#tip>span+span{color:var(--mute)}
+.keys{padding:1px 7px;border-radius:6px;font-size:12px;font-weight:600}
+#form{position:fixed;width:640px;max-width:calc(100vw - 28px);border-radius:14px;cursor:move}
+#form .head{display:flex;align-items:center;gap:8px;padding:8px 8px 0 14px}
+#what{flex:1;font-size:14px;line-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#form .head>:is(.flip,.btn){--n:2;flex:none;cursor:default}
+#form .dock{background:none;box-shadow:none}
+#form:has(.where:not([hidden])){width:760px} /* 맡길 프로젝트의 이름이 들어갈 만큼 넓힌다 */
+#words{cursor:text;user-select:text}
+#note{padding:0 12px 9px}
+#note.bad{color:var(--bad)}

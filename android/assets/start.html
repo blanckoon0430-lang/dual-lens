@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="content-security-policy" content="default-src 'self' file:; style-src 'self' file: 'unsafe-inline'">
+<title>듀얼 렌즈</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="look.css">
+<script src="theme.js"></script>
+<script src="wear.js"></script>
+<style>
+html,body{height:100%}
+body{display:grid;place-items:center;padding:calc(8px + var(--above,0px)) 8px calc(8px + var(--under,0px))}
+#say{width:min(560px,100%);display:grid;gap:12px;padding:14px;border-radius:16px}
+body.lens>canvas{display:none}
+body.lens{background:none;place-items:end stretch;padding:0}
+body.lens #say{width:auto;border-radius:18px 18px 0 0}
+body:not(.lens) .ring{display:none}
+</style>
+</head>
+<body class="ground">
+<canvas class="far" aria-hidden="true"></canvas><canvas class="haze" aria-hidden="true"></canvas><canvas class="front" aria-hidden="true"></canvas>
+<div class="ring"></div>
+<main id="say" role="status"></main>
+<script src="scenes.js"></script>
+<script src="icons.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

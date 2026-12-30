@@ -1,0 +1,6 @@
+/* 화면 위에 번호만 띄우는 투명한 창 */
+html,body{background:transparent;overflow:hidden}
+#spots{position:fixed;top:0;left:0}
+.spot{animation:come .25s ease-out}
+.spot.on{animation:come .25s ease-out,point .5s ease-in-out .25s 4 alternate}
+@keyframes come{from{opacity:0;transform:scale(1.25)}}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Main" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar"><item name="android:windowBackground">@color/paper</item></style>
+  <!-- 보던 화면이 멈춘 것처럼 보이게, 비치는 창을 움직임 없이 띄운다 -->
+  <style name="Lens" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+    <item name="android:windowIsTranslucent">true</item><item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowAnimationStyle">@null</item><item name="android:windowDisablePreview">true</item>
+  </style>
+  <!-- extension/app/look.css의 바탕과 유리판 색. tile은 아이콘 바탕 -->
+  <color name="paper">#9bc6d5</color><color name="sheet">#d6e8ef</color><color name="tile">#bcd8e2</color>
+</resources>

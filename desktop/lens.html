@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="content-security-policy" content="default-src 'self'; img-src 'self' blob:">
+<title>듀얼 렌즈</title>
+<link rel="stylesheet" href="../extension/app/look.css">
+<link rel="stylesheet" href="lens.css">
+</head>
+<body>
+<img id="screen" alt="" draggable="false">
+<div id="marks"></div>
+<div id="over" hidden></div>
+<div class="ring"></div>
+<div id="name" hidden></div>
+<p id="tip" class="sheet"><span id="guide" role="status"></span><span id="sends"></span><span>전환 <span class="keys" data-key="mode"></span></span><span>가리기 <span class="keys" data-key="hide"></span></span><span>닫기 <span class="keys">Esc</span></span></p>
+<form id="form" class="sheet">
+  <div class="head"><b id="what" aria-live="polite"></b><div id="tie" class="flip" role="group" aria-label="묻는 곳" hidden></div><div id="mode" class="flip" role="group" aria-label="표시하는 방식"></div></div>
+  <div class="dock asks"><textarea id="words" rows="1" aria-label="질문"></textarea><div id="acts" class="acts"></div></div>
+  <p id="note" class="small" role="status" hidden></p>
+</form>
+<script src="../extension/app/theme.js"></script>
+<script src="../extension/app/icons.js"></script>
+<script src="../extension/app/marks.js"></script>
+<script src="../extension/app/tips.js"></script>
+<script src="../extension/app/ways.js"></script>
+<script src="../extension/app/quick.js"></script>
+<script src="parts.js"></script>
+<script src="sight.js"></script>
+<script src="lens.js"></script>
+</body>
+</html>

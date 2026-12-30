@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.duallens.app" android:versionCode="4" android:versionName="0.9.0">
+  <!-- 안드로이드 11 이하에서는 어시스턴트로 고르면 휴대폰이 계속 다시 켜질 수 있어서 12부터 받는다 -->
+  <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- 보던 앱의 이름을 알아내는 데 쓴다 -->
+  <queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent></queries>
+
+  <application android:label="@string/name" android:icon="@mipmap/icon" android:theme="@style/Main" android:allowBackup="false" android:usesCleartextTraffic="true">
+    <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter android:label="@string/name"><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="duallens" android:host="pair"/></intent-filter>
+    </activity>
+    <!-- 보던 앱과 섞이지 않게 따로 뜨고, 닫으면 보던 앱으로 돌아간다 -->
+    <activity android:name=".Lens" android:exported="false" android:theme="@style/Lens" android:taskAffinity="kr.duallens.app.lens" android:autoRemoveFromRecents="true" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"/>
+
+    <service android:name=".Assist" android:exported="true" android:permission="android.permission.BIND_VOICE_INTERACTION">
+      <meta-data android:name="android.voice_interaction" android:resource="@xml/assist"/>
+      <intent-filter><action android:name="android.service.voice.VoiceInteractionService"/></intent-filter>
+    </service>
+    <service android:name=".Sessions" android:exported="true" android:permission="android.permission.BIND_VOICE_INTERACTION"/>
+    <!-- 어시스턴트로 인정받으려면 이름을 적어야 하는 자리. 목소리는 알아듣지 않는다 -->
+    <service android:name=".Ears" android:exported="true" android:permission="android.permission.BIND_VOICE_INTERACTION"/>
+  </application>
+</manifest>
