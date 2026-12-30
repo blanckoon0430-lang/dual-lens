@@ -9,12 +9,12 @@ FILETYPE VFT_APP
 BEGIN
   BLOCK "StringFileInfo" BEGIN
     BLOCK "041204B0" BEGIN
-      VALUE "CompanyName", "Dual Lens"
-      VALUE "FileDescription", "듀얼 렌즈 화면 요소 읽기"
+      VALUE "CompanyName", "Ambilens"
+      VALUE "FileDescription", "Ambilens 화면 요소 읽기"
       VALUE "FileVersion", "1.0.0.0"
       VALUE "InternalName", "elements"
       VALUE "OriginalFilename", "elements.exe"
-      VALUE "ProductName", "듀얼 렌즈"
+      VALUE "ProductName", "Ambilens"
       VALUE "ProductVersion", "1.0.0.0"
     END
   END

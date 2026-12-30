@@ -3,10 +3,10 @@ const LENS = location.search === '?lens', APP = phoneApp;
 const camera = ['image', '카메라', () => APP.camera(), 'go'], close = ['close', '닫기', () => APP.close()], again = ['retry', '다시', () => APP.retry()], app = ['board', '열기', () => APP.open(''), 'go'];
 const SAY = {
   wait: ['PC와 연결하는 중이에요', '', LENS && close],
-  none: ['PC와 연결하기', 'PC의 듀얼 렌즈에서 설정을 열고, 휴대폰의 QR을 띄우세요. 이 휴대폰의 카메라로 찍고 연결을 누르면 돼요.', LENS ? close : null, LENS ? app : camera],
-  off: ['PC와 연결하지 못했어요', 'PC가 켜져 있고 듀얼 렌즈가 실행 중인지, 휴대폰이 같은 와이파이에 있는지 확인해 주세요. 밖에서는 PC와 휴대폰에 모두 Tailscale이 켜져 있어야 해요.', LENS && close, [...again, 'go']],
-  cut: ['연결이 해제됐어요', 'PC에서 이 휴대폰의 연결을 해제했어요. PC의 듀얼 렌즈 설정에서 휴대폰의 QR을 새로 띄워 찍어 주세요.', LENS ? close : again, LENS ? app : camera],
-  ask: ['이 PC와 연결할까요?', '내 PC의 듀얼 렌즈에서 띄운 QR을 찍었을 때만 연결하세요. 연결하면 물어보는 화면이 그 PC로 가요.', ['close', '취소', () => { APP.retry(); }], ['link', '연결', () => APP.agree(), 'go']],
+  none: ['PC와 연결하기', 'PC의 Ambilens에서 설정을 열고, 휴대폰의 QR을 띄우세요. 이 휴대폰의 카메라로 찍고 연결을 누르면 돼요.', LENS ? close : null, LENS ? app : camera],
+  off: ['PC와 연결하지 못했어요', 'PC가 켜져 있고 Ambilens가 실행 중인지, 휴대폰이 같은 와이파이에 있는지 확인해 주세요. 밖에서는 PC와 휴대폰에 모두 Tailscale이 켜져 있어야 해요.', LENS && close, [...again, 'go']],
+  cut: ['연결이 해제됐어요', 'PC에서 이 휴대폰의 연결을 해제했어요. PC의 Ambilens 설정에서 휴대폰의 QR을 새로 띄워 찍어 주세요.', LENS ? close : again, LENS ? app : camera],
+  ask: ['이 PC와 연결할까요?', '내 PC의 Ambilens에서 띄운 QR을 찍었을 때만 연결하세요. 연결하면 물어보는 화면이 그 PC로 가요.', ['close', '취소', () => { APP.retry(); }], ['link', '연결', () => APP.agree(), 'go']],
   fail: ['연결하지 못했어요', '', ['retry', '다시', () => APP.agree()], camera],
 };
 function draw() {

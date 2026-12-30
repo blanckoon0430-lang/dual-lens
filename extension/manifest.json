@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "듀얼 렌즈",
-  "version": "0.12.1",
+  "name": "Ambilens",
+  "version": "0.13.0",
   "description": "보고 있는 화면에 주석을 찍어 Claude와 GPT에게 함께 물어봐요.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5sPzszaVCoYnNQJrkMb8UO0e0Qrr91GbtoVta3YlozpPya+itjGEK5fNqtsnk3Wq296p9cdUonObl7k2Dnx1e3TQ3aye2JY+/ZMQe8QtZfgaoIN03gpqgW3bQX7m1KyIk1WV/u4BQ71bLNKe6YBZwxbw6YG8PHpT0lSzeIHkMvlfxuVIZLDHi59KsdrATUNkHRkiLIIWBMp1nod0Ewry1Y2VhfJwxEgezmM/HkrkSCogDJ0S0vbb+iDlRF5vdMrmkuxa4HAkIVfiPszlwVE/8AQcucaPv9d074xp/2E5eRxUvGSUSs8oeKTH7zeqBIholJ6Sg/al6oyWt8DR8Z+WdwIDAQAB",
   "minimum_chrome_version": "123",
@@ -9,7 +9,7 @@
   "host_permissions": ["http://127.0.0.1:47317/*"],
   "background": { "service_worker": "bg.js" },
   "side_panel": { "default_path": "app/index.html" },
-  "action": { "default_title": "듀얼 렌즈로 물어보기", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
+  "action": { "default_title": "Ambilens로 물어보기", "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" } },
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "commands": { "_execute_action": { "suggested_key": { "default": "Alt+L" } } }
 }

@@ -1,4 +1,4 @@
-// 듀얼 렌즈 윈도우 프로그램. 도우미를 안에서 돌리고, 단축키를 누르면 지금 보이는 화면 위에 질문 창을 띄운다.
+// Ambilens 윈도우 프로그램. 도우미를 안에서 돌리고, 단축키를 누르면 지금 보이는 화면 위에 질문 창을 띄운다.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -61,7 +61,7 @@ async function run() {
   };
   for (;;) {
     try { await helper.start(host); break; } catch (e) {
-      if (dialog.showMessageBoxSync({ type: 'error', icon: ICON, title: '듀얼 렌즈', message: '듀얼 렌즈를 켜지 못했어요', detail: e.message, buttons: ['다시', '종료'], cancelId: 1, noLink: true }) === 1) return app.exit(1);
+      if (dialog.showMessageBoxSync({ type: 'error', icon: ICON, title: 'Ambilens', message: 'Ambilens를 켜지 못했어요', detail: e.message, buttons: ['다시', '종료'], cancelId: 1, noLink: true }) === 1) return app.exit(1);
     }
   }
   makeLens();
@@ -94,14 +94,14 @@ function bind(keys) {
 // 길게 누르고 있으면 단축키가 계속 다시 들어온다. 그때마다 창이 켜졌다 꺼지지 않게, 바로 이어서 온 것은 넘긴다.
 function press() { const held = Date.now() - pressed < 800; pressed = Date.now(); if (!held) ask(); }
 function drawTray() {
-  tray.setToolTip(`듀얼 렌즈${bound ? `  ${say(bound)}` : ''}`);
+  tray.setToolTip(`Ambilens${bound ? `  ${say(bound)}` : ''}`);
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: bound ? `묻기\t${say(bound)}` : '묻기', click: () => wait(250).then(ask) }, // 메뉴가 사라진 뒤에 찍는다
     { label: '대시보드', click: () => openBoard() }, { label: '설정', click: () => openBoard('#settings') }, ...(helper.update()?.next ? [{ label: '업데이트', click: () => openBoard('#settings') }] : []), { type: 'separator' }, { label: '종료', click: quit },
   ]));
 }
-function tell(content, at = '') { news = at; if (WIN) tray.displayBalloon({ title: '듀얼 렌즈', content }); }
-function quit() { if (awake == null || dialog.showMessageBoxSync({ type: 'question', icon: ICON, title: '듀얼 렌즈', message: '맡긴 일을 하고 있어요', detail: '종료하면 하던 일을 멈춰요. 원본은 그대로예요.', buttons: ['종료', '취소'], defaultId: 1, cancelId: 1, noLink: true }) === 0) app.quit(); }
+function tell(content, at = '') { news = at; if (WIN) tray.displayBalloon({ title: 'Ambilens', content }); }
+function quit() { if (awake == null || dialog.showMessageBoxSync({ type: 'question', icon: ICON, title: 'Ambilens', message: '맡긴 일을 하고 있어요', detail: '종료하면 하던 일을 멈춰요. 원본은 그대로예요.', buttons: ['종료', '취소'], defaultId: 1, cancelId: 1, noLink: true }) === 0) app.quit(); }
 
 /* ---------- 화면 위 질문 창 ---------- */
 

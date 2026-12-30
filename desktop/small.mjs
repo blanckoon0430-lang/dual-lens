@@ -69,5 +69,5 @@ ${[...unused].map(file => `  Delete "$INSTDIR\\${file.replaceAll('/', '\\')}"`).
 `)
 await builder.build({
   targets: builder.Platform.WINDOWS.createTarget('nsis', builder.Arch.x64), prepackaged: small, publish: 'never',
-  config: { nsis: { ...pkg.build.nsis, include, artifactName: 'DualLens-Setup-${version}-small.${ext}', differentialPackage: false } }
+  config: { nsis: { ...pkg.build.nsis, include, artifactName: 'Ambilens-Setup-${version}-small.${ext}', differentialPackage: false } }
 })

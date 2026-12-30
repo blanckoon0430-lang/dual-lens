@@ -62,7 +62,7 @@ final class Pc {
     try {
       String name = Settings.Global.getString(context.getContentResolver(), "device_name");
       JSONObject got = talk(place, "/api/pair", new JSONObject().put("code", code).put("name", (name == null ? Build.MODEL : name) + " 앱"), 8000);
-      if (!got.has("token") || !got.has("id")) return got.optString("error", "PC의 듀얼 렌즈를 새 버전으로 바꿔 주세요.");
+      if (!got.has("token") || !got.has("id")) return got.optString("error", "PC의 Ambilens를 새 버전으로 바꿔 주세요.");
       box.edit().putString("token", got.getString("token")).putString("id", got.getString("id")).remove("at").apply(); remember(place, list(got.optJSONArray("at") == null ? new JSONArray() : got.getJSONArray("at"))); return null;
     } catch (IOException | JSONException e) { return "PC와 이야기하다 끊겼어요. 다시 해 주세요."; }
   }

@@ -1,9 +1,9 @@
 {
   "name": "dual-lens",
-  "productName": "듀얼 렌즈",
-  "version": "0.12.1",
+  "productName": "Ambilens",
+  "version": "0.13.0",
   "description": "보고 있는 화면에 표시하고 Claude와 GPT에게 함께 묻고 개발을 맡기는 윈도우 프로그램",
-  "author": "Dual Lens",
+  "author": "Ambilens",
   "private": true,
   "type": "module",
   "main": "desktop/boot.js",
@@ -17,13 +17,13 @@
   "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
   "build": {
     "appId": "com.duallens.desktop",
-    "productName": "듀얼 렌즈",
+    "productName": "Ambilens",
     "executableName": "DualLens",
     "files": ["desktop", "helper", "extension", "android/dual-lens.apk", "android/AndroidManifest.xml", "package.json", "!desktop/installer.nsh", "!desktop/small.*", "!desktop/elements/*", "desktop/elements/elements.exe"],
     "asar": false,
     "publish": null,
     "electronLanguages": ["ko", "en-US"],
     "win": { "target": "nsis", "icon": "desktop/icon.ico" },
-    "nsis": { "oneClick": true, "perMachine": false, "include": "desktop/installer.nsh", "language": "1042", "installerLanguages": ["ko_KR"], "shortcutName": "듀얼 렌즈", "artifactName": "DualLens-Setup-${version}.${ext}" }
+    "nsis": { "oneClick": true, "perMachine": false, "include": "desktop/installer.nsh", "language": "1042", "installerLanguages": ["ko_KR"], "shortcutName": "Ambilens", "artifactName": "Ambilens-Setup-${version}.${ext}" }
   }
 }

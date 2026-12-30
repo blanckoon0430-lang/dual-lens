@@ -13,12 +13,12 @@ export const WIN = process.platform === 'win32';
 export function terminal(env) {
   return new Promise(done => {
     const cwd = path.join(path.dirname(fileURLToPath(import.meta.url)), 'windows');
-    const child = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', '"start "Dual Lens" /wait cmd.exe /d /c .\\connect.cmd"'], { windowsVerbatimArguments: true, windowsHide: true, stdio: 'ignore', env, cwd });
+    const child = spawn(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', '"start "Ambilens" /wait cmd.exe /d /c .\\connect.cmd"'], { windowsVerbatimArguments: true, windowsHide: true, stdio: 'ignore', env, cwd });
     child.on('error', done); child.on('close', done);
   });
 }
 
-export function suggestFolder(home = os.homedir()) { const docs = path.join(home, 'Documents'); return path.join(fs.existsSync(docs) ? docs : home, '듀얼 렌즈'); }
+export function suggestFolder(home = os.homedir()) { const docs = path.join(home, 'Documents'); return path.join(fs.existsSync(docs) ? docs : home, 'Ambilens'); }
 
 // 모니터의 실제 픽셀 수. 배율이 150%나 175%면 크기에 배율을 곱해도 한두 픽셀 어긋나고, 그대로 찍으면 글자가 흐려진다.
 // 모니터의 픽셀 수는 2로 여러 번 나눠지는 수라서, 그 둘레에서 가장 여러 번 나눠지는 수를 고른다.

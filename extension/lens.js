@@ -5,7 +5,7 @@
 
   const el = (tag, name, text) => { const e = document.createElement(tag); if (name) e.className = name; if (text) e.textContent = text; return e; };
   const button = (pic, name, run, look = 'btn') => { const b = el('button', look); b.append(dualLensIcon(pic), el('span', '', name)); b.type = 'button'; b.addEventListener('click', run); return b; };
-  const tell = async m => { try { return await chrome.runtime.sendMessage(m) || {}; } catch { return { error: '듀얼 렌즈가 새로 설치됐어요. 이 페이지를 새로고침해 주세요.' }; } };
+  const tell = async m => { try { return await chrome.runtime.sendMessage(m) || {}; } catch { return { error: 'Ambilens가 새로 설치됐어요. 이 페이지를 새로고침해 주세요.' }; } };
   const frames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const tidy = (text, n) => String(text || '').replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim().slice(0, n);
 
@@ -43,7 +43,7 @@
 
   const all = el('div', 'all'), layer = el('div', 'layer'), ring = el('div', 'ring'), box = el('div', 'mark'), shade = el('div', 'shade'), tag = el('div', 'tag'), dark = el('div', 'over'), rings = el('div', 'over'), pins = el('div'), bar = el('div', 'bar sheet'), form = el('div', 'form sheet'); // dark는 가린 곳, shade는 누르면 가려질 만큼, rings는 두 AI가 짚은 자리
   const say = el('p'), whole = button('screen', '전체', () => write({ whole: true })), more = button('pick', '표시', () => pick(), 'btn go'), quit = button('close', '닫기', () => close());
-  const tools = el('div', 'acts'); tools.append(quit, whole, more); bar.append(say, tools); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', '듀얼 렌즈');
+  const tools = el('div', 'acts'); tools.append(quit, whole, more); bar.append(say, tools); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Ambilens');
   const head = el('div', 'head'), what = el('b'), back = button('close', '취소', () => pick(), 'btn ico'), dock = el('div', 'dock asks'), words = el('textarea'), save = button('save', '저장', () => send({})), hand = button('code', '맡기기', () => send({ work: true })), ask = button('ask', '묻기', () => send({ ask: true }), 'btn go');
   const tie = el('div', 'flip'), ties = [button('chat', '이어서', () => bind(true), ''), button('plus', '새 질문', () => bind(false), '')], hide = button('hide', '가리기', () => veil(!veiling), 'btn ico'); tie.append(...ties); tie.setAttribute('role', 'group'); tie.setAttribute('aria-label', '묻는 곳');
   const quick = dualLensQuick(preset => send({ ask: true, preset }), () => tell({ type: 'edit' })); quick.el.querySelector('.ico').title = '프리셋 편집';

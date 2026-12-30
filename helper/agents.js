@@ -217,7 +217,7 @@ export function explain(who, raw) {
   const say = m => ({ message: m, detail });
   if (/requires? (usage credits|extra usage)|needs usage credits|(usage credits|extra usage) (are|is) required/i.test(text)) return say('고른 모델은 구독과 따로 요금이 나가요. 다른 모델로 바꾼 뒤 다시 눌러 주세요.');
   if (/usage limit|hit your .{0,20}limit|limit reached|rate.?limit|\b429\b|exceed your|out of (extra )?(usage|credits)|credit balance/i.test(text)) return say(`${NAME[who]} 구독 한도에 닿았어요. 한도가 풀린 뒤 다시 시도해 주세요.`);
-  if (/not logged in|please run \/login|codex login|log ?in again|sign in|logged out|\b401\b|unauthorized|authenticat|invalid api key|token.{0,20}expired/i.test(text)) return say(`${NAME[who]} 로그인이 필요해요. PC의 듀얼 렌즈 설정에서 로그인해 주세요.`);
+  if (/not logged in|please run \/login|codex login|log ?in again|sign in|logged out|\b401\b|unauthorized|authenticat|invalid api key|token.{0,20}expired/i.test(text)) return say(`${NAME[who]} 로그인이 필요해요. PC의 Ambilens 설정에서 로그인해 주세요.`);
   if (/ENOTFOUND|ECONN|EAI_AGAIN|offline|\bdns\b|connection error|unable to connect|error sending request|stream disconnected|network/i.test(text)) return say('인터넷 연결을 확인해 주세요.');
   if (/issue with the selected model|\bmodel\b.{0,160}(not (supported|available|found)|(does|may) not exist|unavailable|not have access)|(effort|reasoning).{0,80}not supported/i.test(text)) return say('고른 모델이나 추론 수준을 지금 구독에서 쓸 수 없어요. 다른 것으로 바꾼 뒤 다시 눌러 주세요.');
   if (/required MCP servers? failed|mcp.{0,40}failed to (start|initialize)/i.test(text)) return say('파일을 여는 도구를 켜지 못했어요.');
@@ -237,7 +237,7 @@ export function run(who, { prompt, images = [], role, files, way = {} }, onProgr
   const stop = () => { stopped = true; if (child) kill(child); };
   const done = (async () => {
     const at = locate(COMMAND[who]);
-    if (!at) return { error: { message: `${TITLE[who]}가 설치되어 있지 않아요. PC의 듀얼 렌즈 설정에서 설치해 주세요.`, detail: '' } };
+    if (!at) return { error: { message: `${TITLE[who]}가 설치되어 있지 않아요. PC의 Ambilens 설정에서 설치해 주세요.`, detail: '' } };
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dual-lens-')); // 빈 폴더에서 실행해 PC의 다른 파일과 떼어 놓는다
     try {
       const can = await abilities(who, at), tools = files && (who === 'gpt' ? await codexTools(at, files) : path.join(temp, 'tools.json'));

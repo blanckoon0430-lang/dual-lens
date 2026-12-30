@@ -1,6 +1,6 @@
 @echo off
 rem Runs the official installer or sign-in in its own window. Values come from helper/setup.js.
-title Dual Lens
+title Ambilens
 cd /d "%USERPROFILE%"
 if "%DL_STEP%"=="install" goto install
 call "%DL_FILE%" %DL_ARGS%

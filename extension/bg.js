@@ -1,6 +1,6 @@
-// 렌즈와 PC의 듀얼 렌즈 사이를 잇는다. 아이콘을 누른 탭에만 들어갈 수 있고, 누르기 전에는 어떤 사이트도 읽지 못한다.
+// 렌즈와 PC의 Ambilens 사이를 잇는다. 아이콘을 누른 탭에만 들어갈 수 있고, 누르기 전에는 어떤 사이트도 읽지 못한다.
 const HELPER = 'http://127.0.0.1:47317';
-const OFF = 'PC의 듀얼 렌즈가 꺼져 있어요. 켠 뒤 다시 눌러 주세요.';
+const OFF = 'PC의 Ambilens가 꺼져 있어요. 켠 뒤 다시 눌러 주세요.';
 let token = null;
 
 async function call(method, path, body, again = true) {
@@ -19,7 +19,7 @@ async function call(method, path, body, again = true) {
 
 const show = open => chrome.storage.session.set({ open: { ...open, n: Date.now() } });
 
-// 듀얼 렌즈를 업데이트하면 이 폴더의 파일은 바뀌지만, 브라우저는 다시 읽기 전까지 앞의 것을 쓴다. 그래서 번호가 달라졌으면 스스로 다시 켠다(옆 패널의 app.js도 본다).
+// Ambilens를 업데이트하면 이 폴더의 파일은 바뀌지만, 브라우저는 다시 읽기 전까지 앞의 것을 쓴다. 그래서 번호가 달라졌으면 스스로 다시 켠다(옆 패널의 app.js도 본다).
 const renew = () => fetch(chrome.runtime.getURL('manifest.json')).then(r => r.json()).then(m => { if (m.version !== chrome.runtime.getManifest().version) chrome.runtime.reload(); }).catch(() => {});
 // 렌즈도 화면과 같은 모양(look.css)을 쓴다. 글꼴 파일은 사이트에서 찾게 되므로 뺀다.
 const look = fetch(chrome.runtime.getURL('app/look.css')).then(r => r.text()).then(t => t.replace(/@font-face\{[^}]*\}/g, ''));
@@ -32,7 +32,7 @@ chrome.action.onClicked.addListener(tab => {
 
 // 보이는 화면을 찍어 AI가 읽기 좋은 크기로 줄인다.
 async function shoot(windowId) {
-  const shot = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' }).catch(() => { throw new Error('화면을 찍지 못했어요. 듀얼 렌즈 아이콘을 다시 누른 뒤 보내 주세요.'); });
+  const shot = await chrome.tabs.captureVisibleTab(windowId, { format: 'png' }).catch(() => { throw new Error('화면을 찍지 못했어요. Ambilens 아이콘을 다시 누른 뒤 보내 주세요.'); });
   const bitmap = await createImageBitmap(await (await fetch(shot)).blob());
   const k = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height)), canvas = new OffscreenCanvas(Math.round(bitmap.width * k), Math.round(bitmap.height * k));
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);

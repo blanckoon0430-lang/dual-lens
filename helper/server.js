@@ -1,4 +1,4 @@
-// 듀얼 렌즈 도우미. 윈도우 프로그램 안에서 돈다. PC에서만 열리는 문(47317)과, 켰을 때만 열리는 휴대폰용 문(47318)이 있다.
+// Ambilens 도우미. 윈도우 프로그램 안에서 돈다. PC에서만 열리는 문(47317)과, 켰을 때만 열리는 휴대폰용 문(47318)이 있다.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -217,7 +217,7 @@ async function invite(ip) {
 const oops = (code, message, more) => Object.assign(new Error(message), { code, friendly: true, more });
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
-const only = fn => fn || (() => { throw oops(400, '듀얼 렌즈 프로그램에서만 할 수 있어요.'); })();
+const only = fn => fn || (() => { throw oops(400, 'Ambilens 프로그램에서만 할 수 있어요.'); })();
 const need = () => store || (() => { throw oops(409, '먼저 PC에서 저장 폴더를 골라 주세요.'); })();
 const thread = id => need().get(id) || (() => { throw oops(404, '그 주석을 찾지 못했어요.'); })();
 const summary = t => { const r = t.turns.at(-1), l = lastWork(t), { text, ...target } = t.target || {}; return { id: t.id, site: t.site, kind: t.kind, title: t.title, url: t.url, text: t.text, at: r?.at || t.at, image: !!t.image, rounds: t.turns.length, last: r?.q || '', ...(t.turns.some(x => x.docs || x.edit) && { docs: [...new Set(t.turns.flatMap(x => [x.edit?.id, ...(x.docs || []).map(d => d.id)]).filter(Boolean))] }), states: r ? Object.fromEntries(Object.entries(r.answers).map(([w, a]) => [w, a.state])) : null, work: l?.work.state || null, target }; }; // 목록에는 표시한 곳의 글까지 싣지 않는다
@@ -429,7 +429,7 @@ function make(pc) {
       if (u.pathname === '/dual-lens.apk' && !pc && req.method === 'GET') { // 갤럭시 앱. QR로 들어왔으면 연결 번호를 적어 주고, 설치하는 동안 만료되지 않게 한다
         const i = invitation, mine = i && i.until > Date.now() && same(u.searchParams.get('c'), i.code), file = appFile(mine ? { code: i.code, at: await places() } : null);
         if (mine) i.until = Math.max(i.until, Date.now() + 30 * 60 * 1000);
-        res.writeHead(200, { ...SAFE, 'content-type': 'application/vnd.android.package-archive', 'content-length': file.length, 'content-disposition': 'attachment; filename="dual-lens.apk"', 'cache-control': 'no-store' }); return res.end(file);
+        res.writeHead(200, { ...SAFE, 'content-type': 'application/vnd.android.package-archive', 'content-length': file.length, 'content-disposition': 'attachment; filename="ambilens.apk"', 'cache-control': 'no-store' }); return res.end(file);
       }
       if (!u.pathname.startsWith('/api/')) {
         const file = files.get(u.pathname === '/' ? '/index.html' : u.pathname);
@@ -480,7 +480,7 @@ export async function start(options = {}) {
   await new Promise((ok, no) => {
     door.once('error', async e => {
       const taken = e.code === 'EADDRINUSE', ours = taken && await fetch(`${address}api/state`).then(r => r.status === 401, () => false);
-      no(Object.assign(new Error(ours ? '예전 듀얼 렌즈가 켜져 있어요. 그 검은 창을 닫은 뒤 다시를 누르세요.' : taken ? `다른 프로그램이 ${PORT}번 포트를 쓰고 있어요.` : e.message), { taken }));
+      no(Object.assign(new Error(ours ? '예전 Ambilens가 켜져 있어요. 그 검은 창을 닫은 뒤 다시를 누르세요.' : taken ? `다른 프로그램이 ${PORT}번 포트를 쓰고 있어요.` : e.message), { taken }));
     });
     door.listen(PORT, '127.0.0.1', ok);
   });
@@ -508,6 +508,6 @@ export function picks() {
 export const pick = b => api[b.develop ? 'POST /api/develop' : 'POST /api/ways'](b.develop ? { who: b.develop } : b);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { // 개발할 때는 프로그램 없이 node helper/server.js로도 켠다
-  await start().then(() => console.log(`듀얼 렌즈 도우미 ${address}`), e => { console.error(e.message); process.exit(1); });
+  await start().then(() => console.log(`Ambilens 도우미 ${address}`), e => { console.error(e.message); process.exit(1); });
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => stop().then(() => process.exit(0)));
 }

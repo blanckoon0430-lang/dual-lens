@@ -37,7 +37,7 @@ const enter = e => { if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.k
 
 let token = APP?.token() || null; if (!APP) try { token = localStorage.getItem('dl-token'); } catch { /* 저장이 막힌 브라우저 */ }
 const keep = t => { token = t; try { t ? localStorage.setItem('dl-token', t) : localStorage.removeItem('dl-token'); } catch { /* 이번만 쓴다 */ } };
-class Problem extends Error { constructor(status, body) { super(body?.error || 'PC의 듀얼 렌즈와 연결하지 못했어요.'); this.status = status; this.body = body; } }
+class Problem extends Error { constructor(status, body) { super(body?.error || 'PC의 Ambilens와 연결하지 못했어요.'); this.status = status; this.body = body; } }
 
 async function raw(method, path, body) { // 파일(Blob)은 그대로 보낸다. 문서를 저장하는 일은 창을 닫아도 끝까지 간다
   const file = body instanceof Blob, said = file ? body : body && JSON.stringify(body);
@@ -507,14 +507,14 @@ function lensView() {
   return lens = { key: 'lens', el, look, sync, point, fold: shot.picture && fold };
 }
 
-// 측면 버튼에 듀얼 렌즈를 정하는 방법. 다른 앱은 이 자리를 대신 정할 수 없어서 직접 골라야 한다.
-const LOOSE = '휴대폰이 이 설정을 풀었어요. 설정에서 다른 앱을 골랐다가 듀얼 렌즈를 다시 고르세요.';
+// 측면 버튼에 Ambilens를 정하는 방법. 다른 앱은 이 자리를 대신 정할 수 없어서 직접 골라야 한다.
+const LOOSE = '휴대폰이 이 설정을 풀었어요. 설정에서 다른 앱을 골랐다가 Ambilens를 다시 고르세요.';
 function sideView() {
-  const state = h('p'), draw = () => { const on = APP.assistant(); state.replaceChildren(on ? APP.used() ? '다 됐어요. 아무 화면에서나 측면 버튼을 길게 누르세요.' : '듀얼 렌즈로 정했어요. 이제 아무 화면에서나 측면 버튼을 길게 눌러 보세요.' : APP.stuck?.() ? LOOSE : '아직 정하지 않았어요.'); state.className = on ? '' : 'bad'; };
+  const state = h('p'), draw = () => { const on = APP.assistant(); state.replaceChildren(on ? APP.used() ? '다 됐어요. 아무 화면에서나 측면 버튼을 길게 누르세요.' : 'Ambilens로 정했어요. 이제 아무 화면에서나 측면 버튼을 길게 눌러 보세요.' : APP.stuck?.() ? LOOSE : '아직 정하지 않았어요.'); state.className = on ? '' : 'bad'; };
   draw();
   return { key: 'side', update: draw, el: h('div', { class: 'page' }, h('h1', null, '측면 버튼'), h('p', null, '측면 버튼을 길게 누르면 보던 화면에 바로 표시하고 물어볼 수 있어요. 처음 한 번만 정하면 돼요.'),
-    h('div', { class: 'box' }, h('ol', null, h('li', null, '아래 설정을 누르고 디지털 어시스턴트 앱을 듀얼 렌즈로 바꾸세요.'), h('li', null, '측면 버튼을 길게 눌러도 듀얼 렌즈가 안 뜨면, 휴대폰 설정의 유용한 기능에서 측면 버튼을 열고 길게 누르기를 디지털 어시스턴트로 바꾸세요.')), state, acts(way('notes', '주석', '#'), btn('settings', '설정', () => APP.choose(), 'go'))),
-    h('p', { class: 'small' }, '정하지 않아도 쓸 수 있어요. 캡처한 뒤 공유에서 듀얼 렌즈를 고르면 그 그림에 물어봐요.')) };
+    h('div', { class: 'box' }, h('ol', null, h('li', null, '아래 설정을 누르고 디지털 어시스턴트 앱을 Ambilens로 바꾸세요.'), h('li', null, '측면 버튼을 길게 눌러도 Ambilens가 안 뜨면, 휴대폰 설정의 유용한 기능에서 측면 버튼을 열고 길게 누르기를 디지털 어시스턴트로 바꾸세요.')), state, acts(way('notes', '주석', '#'), btn('settings', '설정', () => APP.choose(), 'go'))),
+    h('p', { class: 'small' }, '정하지 않아도 쓸 수 있어요. 캡처한 뒤 공유에서 Ambilens를 고르면 그 그림에 물어봐요.')) };
 }
 
 /* ---------- 공통 맥락 ---------- */
@@ -620,11 +620,11 @@ async function settingsView() {
   const drawAi = () => ai.replaceChildren(bar(h('h2', null, 'AI 연결'), tool('retry', '새로고침', async () => { state.agents = (await post('/api/agents/check')).agents; drawAi(); })), agentRow('claude'), agentRow('gpt'));
   drawAi();
   if (PHONE) {
-    const side = h('div', { class: 'box' }), drawSide = () => APP && side.replaceChildren(row('측면 버튼', APP.assistant() ? '길게 누르면 보던 화면에 바로 물어볼 수 있어요.' : APP.stuck?.() ? LOOSE : '아직 듀얼 렌즈로 정하지 않았어요.', way('screen', '방법', '#side'))); drawSide();
+    const side = h('div', { class: 'box' }), drawSide = () => APP && side.replaceChildren(row('측면 버튼', APP.assistant() ? '길게 누르면 보던 화면에 바로 물어볼 수 있어요.' : APP.stuck?.() ? LOOSE : '아직 Ambilens로 정하지 않았어요.', way('screen', '방법', '#side'))); drawSide();
     const fresh = APP && state.app > APP.version() && h('div', { class: 'box' }, row('새 버전', '내려받은 파일을 열어 설치하면 연결과 설정은 그대로예요.', btn('install', '설치', () => APP.update(), 'go')));
     return { key: 'settings', dress: screen.draw, update: () => { drawAi(); drawSide(); }, el: h('div', { class: 'page slim' }, h('h1', null, '설정'), fresh, screen.el, APP && side, ai, card('저장 폴더', h('p', { class: 'path' }, state.store || '아직 고르지 않았어요'), h('p', { class: 'small' }, '폴더는 PC에서 바꿀 수 있어요.')),
       card('프로젝트', h('p', null, state.projects.map(p => p.name).join(', ') || '아직 연결하지 않았어요'), h('p', { class: 'small' }, 'PC의 설정에서 연결하면 휴대폰에서도 맡길 수 있어요. 적용은 PC에서 눌러요.')),
-      ANDROID && card('앱', h('p', { class: 'small' }, '앱으로 쓰면 측면 버튼을 길게 눌러 보던 화면에 바로 물어볼 수 있어요. PC의 듀얼 렌즈 설정에서 휴대폰의 QR을 새로 띄워 찍으면 설치가 나와요.')),
+      ANDROID && card('앱', h('p', { class: 'small' }, '앱으로 쓰면 측면 버튼을 길게 눌러 보던 화면에 바로 물어볼 수 있어요. PC의 Ambilens 설정에서 휴대폰의 QR을 새로 띄워 찍으면 설치가 나와요.')),
       h('div', { class: 'box' }, row('이 휴대폰', 'PC와 연결되어 있어요.', sure('unlink', '해제', async () => { await post('/api/leave').catch(() => {}); if (APP) { APP.forget(); return; } keep(null); location.hash = ''; boot(); })))) };
   }
 
@@ -636,9 +636,9 @@ async function settingsView() {
     ...(inv ? inv.addresses.filter(a => a.ip !== inv.ip).map(a => row('', `안 열리면 다른 주소: ${a.ip}${a.away ? ' (Tailscale, 밖에서도 됨)' : ''}`, btn('qr', 'QR', async () => drawPhone(await post('/api/phone', { on: true, ip: a.ip }))))) : [pc.phone && row('', '다른 휴대폰을 연결하려면 QR을 새로 띄우세요.', btn('qr', 'QR', async () => drawPhone(await post('/api/phone', { on: true }))))].filter(Boolean)), devices);
   drawPhone(); drawDevices(pc.devices);
 
-  const lensOn = h('p', { hidden: !pc.lens }, '연결됐어요. 물어볼 화면에서 듀얼 렌즈 아이콘이나 Alt+L을 누르세요.');
+  const lensOn = h('p', { hidden: !pc.lens }, '연결됐어요. 물어볼 화면에서 Ambilens 아이콘이나 Alt+L을 누르세요.');
   const chrome = h('details', { class: 'box' }, h('summary', null, h('h2', null, '브라우저 확장 (선택)')), h('p', { class: 'small' }, '사이트에 남긴 표시를 그 자리에서 다시 보고 싶을 때만 넣으세요.'), lensOn,
-    h('ol', null, h('li', null, '주소창에 chrome://extensions 를 넣어 여세요. 엣지는 edge://extensions 예요.'), h('li', null, '개발자 모드를 켜세요.'), h('li', null, '압축해제된 확장 프로그램 로드를 누르고 아래 폴더를 고르세요. 엣지에서는 압축 풀린 파일 로드예요.'), h('li', null, '퍼즐 모양 아이콘을 눌러 듀얼 렌즈를 고정하세요.')),
+    h('ol', null, h('li', null, '주소창에 chrome://extensions 를 넣어 여세요. 엣지는 edge://extensions 예요.'), h('li', null, '개발자 모드를 켜세요.'), h('li', null, '압축해제된 확장 프로그램 로드를 누르고 아래 폴더를 고르세요. 엣지에서는 압축 풀린 파일 로드예요.'), h('li', null, '퍼즐 모양 아이콘을 눌러 Ambilens를 고정하세요.')),
     h('div', { class: 'bar' }, h('p', { class: 'path' }, pc.extension), acts(state.desktop && tool('folder', '열기', () => post('/api/folder', { what: 'extension' })), tool('copy', '복사', () => copy(pc.extension)))));
   const work = projectBox(), notion = (await import('./notion.js')).notionBox(), news = updateBox(); await Promise.all([notion.draw(), news.draw()]);
   return { key: 'settings', dress: screen.draw, update: async () => { drawAi(); work.draw(); await Promise.all([notion.draw(), news.draw()]); const now = await get('/api/pc'); lensOn.hidden = !now.lens; drawDevices(now.devices); },
@@ -747,14 +747,14 @@ async function refresh() {
 function pairView(message) {
   const code = h('input', { type: 'text', inputmode: 'numeric', id: 'code', placeholder: '1234 5678', autocomplete: 'off', 'aria-label': '연결 번호' });
   document.body.dataset.view = 'pair'; last();
-  show({ key: 'pair', el: h('div', { class: 'page slim first' }, h('h1', null, 'PC와 연결하기'), h('p', null, 'PC의 듀얼 렌즈 설정에서 휴대폰의 QR을 띄운 뒤, QR을 찍거나 번호를 넣으세요.'), code, message && h('p', { class: 'bad' }, message), acts(btn('link', '연결', () => pair(code.value), 'go'))) });
+  show({ key: 'pair', el: h('div', { class: 'page slim first' }, h('h1', null, 'PC와 연결하기'), h('p', null, 'PC의 Ambilens 설정에서 휴대폰의 QR을 띄운 뒤, QR을 찍거나 번호를 넣으세요.'), code, message && h('p', { class: 'bad' }, message), acts(btn('link', '연결', () => pair(code.value), 'go'))) });
 }
 // 안드로이드에서는 앱부터 권한다. 내려받는 앱 파일에 연결 번호가 함께 담겨서, 설치하고 열면 바로 연결된다.
 function appView(code) {
   const back = encodeURIComponent(`${location.origin}/#pair=${code}`), at = `intent://pair?code=${encodeURIComponent(code)}&at=${encodeURIComponent(location.host)}#Intent;scheme=duallens;package=kr.duallens.app;S.browser_fallback_url=${back};end`;
   document.body.dataset.view = 'pair'; last();
   show({ key: 'pair', el: h('div', { class: 'page slim' }, h('h1', null, '휴대폰에서 쓰기'), h('p', null, '앱을 설치하면 측면 버튼을 길게 눌러 보던 화면에 바로 물어볼 수 있어요.'),
-    h('div', { class: 'box' }, h('ol', null, h('li', null, '설치를 누르고 내려받은 파일을 여세요. 유해할 수 있다거나 출처를 모른다는 말이 나오면 허용하세요. PC의 듀얼 렌즈가 보내는 파일이에요.'), h('li', null, '설치가 끝나면 열기를 누르세요. PC와 바로 연결돼요.')), acts(way('link', '연결', at), way('install', '설치', `/dual-lens.apk?c=${encodeURIComponent(code)}`, 'go')), h('p', { class: 'small' }, '이미 설치했으면 연결을 누르세요.')),
+    h('div', { class: 'box' }, h('ol', null, h('li', null, '설치를 누르고 내려받은 파일을 여세요. 유해할 수 있다거나 출처를 모른다는 말이 나오면 허용하세요. PC의 Ambilens가 보내는 파일이에요.'), h('li', null, '설치가 끝나면 열기를 누르세요. PC와 바로 연결돼요.')), acts(way('link', '연결', at), way('install', '설치', `/dual-lens.apk?c=${encodeURIComponent(code)}`, 'go')), h('p', { class: 'small' }, '이미 설치했으면 연결을 누르세요.')),
     h('details', { class: 'box' }, h('summary', null, h('h2', null, '설치가 막히면')), h('p', null, '휴대폰 설정의 보안 및 개인정보 보호에서 보안 위험 자동 차단을 잠깐 끄고 설치하세요. 설치한 뒤에는 다시 켜도 돼요.')),
     h('div', { class: 'box' }, row('', '앱 없이 이 브라우저에서도 쓸 수 있어요.', btn('globe', '열기', () => pair(code))))) });
 }
@@ -778,7 +778,7 @@ async function boot() {
     } catch (e) {
       if (me !== running) return;
       if (e.status === 401) { if (APP) { APP.lost(); return; } keep(null); pairView(e.message); return; }
-      last(); first = true; banner(PHONE ? 'PC와 연결이 끊겼어요. PC가 켜져 있고 같은 와이파이인지 확인해 주세요.' : '듀얼 렌즈가 꺼져 있어요. PC에서 듀얼 렌즈를 켜 주세요.'); if (APP && ++lost > 1) APP.again(location.hash); await sleep(2000); // 앱은 PC의 새 주소도 찾아본다
+      last(); first = true; banner(PHONE ? 'PC와 연결이 끊겼어요. PC가 켜져 있고 같은 와이파이인지 확인해 주세요.' : 'Ambilens가 꺼져 있어요. PC에서 Ambilens를 켜 주세요.'); if (APP && ++lost > 1) APP.again(location.hash); await sleep(2000); // 앱은 PC의 새 주소도 찾아본다
     }
   }
 }

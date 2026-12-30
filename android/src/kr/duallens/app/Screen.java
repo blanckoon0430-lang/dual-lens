@@ -151,7 +151,7 @@ abstract class Screen extends Activity {
     }
     @JavascriptInterface public void know(String at) { pc.know(at); }
     @JavascriptInterface public boolean assistant() { return chosen() && VoiceInteractionService.isActiveService(Screen.this, new ComponentName(Screen.this, Assist.class)); }
-    /** 설정에는 듀얼 렌즈로 되어 있는데 휴대폰이 부르지 않는 상태. 다른 앱으로 바꿨다가 다시 골라야 풀린다. */
+    /** 설정에는 Ambilens로 되어 있는데 휴대폰이 부르지 않는 상태. 다른 앱으로 바꿨다가 다시 골라야 풀린다. */
     @JavascriptInterface public boolean stuck() { return chosen() && !assistant(); }
     private boolean chosen() { return getSystemService(RoleManager.class).isRoleHeld(RoleManager.ROLE_ASSISTANT); }
     @JavascriptInterface public boolean used() { return box(Screen.this).getBoolean("used", false); }
